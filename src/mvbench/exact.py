@@ -19,9 +19,11 @@ def distances(base: Matrix, queries: Matrix, distance: Distance) -> NDArray[np.f
     q = queries.astype(np.float64)
     if distance == "euclidean":
         squared = (q**2).sum(1)[:, None] + (b**2).sum(1)[None, :] - 2 * q @ b.T
-        return np.sqrt(np.maximum(squared, 0.0))
+        euclid: NDArray[np.float64] = np.sqrt(np.maximum(squared, 0.0))
+        return euclid
     norms = np.linalg.norm(q, axis=1)[:, None] * np.linalg.norm(b, axis=1)[None, :]
-    return 1.0 - (q @ b.T) / np.maximum(norms, 1e-12)
+    cosine: NDArray[np.float64] = 1.0 - (q @ b.T) / np.maximum(norms, 1e-12)
+    return cosine
 
 
 def exact_topk(base: Matrix, queries: Matrix, k: int, distance: Distance) -> NDArray[np.int64]:

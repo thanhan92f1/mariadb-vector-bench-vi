@@ -83,7 +83,16 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - name: Forbidden strings
+        env:
+          NDA_PATTERN: ${{ secrets.NDA_PATTERN }}
         run: |
-          if git grep -nIiE 'REDACTED' -- . ':!.github/workflows/ci.yml'; then
-            echo "forbidden string found"; exit 1
+          # Pattern is kept in the NDA_PATTERN secret, never in the repository.
+          if [ -z "${NDA_PATTERN:-}" ]; then
+            echo "::notice::NDA_PATTERN secret not available (e.g. pull request from a fork); policy check skipped"
+            exit 0
+          fi
+          if git grep -qIiE -e "$NDA_PATTERN" -- .; then
+            echo "::error::forbidden string found in:"
+            git grep -lIiE -e "$NDA_PATTERN" -- . >&2
+            exit 1
           fi
